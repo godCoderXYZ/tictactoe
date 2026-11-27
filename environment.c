@@ -6,6 +6,14 @@
 #define NUM_COLS              (3)
 #define BITS_PER_TILE         (2)
 #define TILE_LOOKUP_BITMASK   ((1 << BITS_PER_TILE) - 1)
+#define NUM_DIRECTIONS        (4)
+
+static const int DIRECTIONS[4][2] = {
+  {0, 1},
+  {1, 1},
+  {1, 0},
+  {1, -1}
+};
 
 typedef unsigned char row_t;
 
@@ -14,6 +22,16 @@ typedef enum tile {
   CIRCLE,
   CROSS
 } tile_t;
+
+int in_bounds(int row, int col) {
+  if ((row < 0) || (row >= NUM_ROWS)) {
+    return 0;
+  }
+  if ((col < 0) || (col >= NUM_COLS)) {
+    return 0;
+  }
+  return 1;
+} /* in_bounds() */
 
 tile_t get_tile(row_t B[NUM_ROWS], int row, int col) {
   assert(B);
@@ -86,6 +104,12 @@ void play_move(row_t B[3], tile_t curr_plr, int row, int col) {
          (get_tile(B, row, col) == CROSS));
 } /* play_move() */
 
+/*
+ * This waits for an input from the play, ensures that it is valid,
+ * then plays it.
+ * It DOES NOT check if a win condition (or draw condition) has been reached.
+ */
+
 void simulate_move(row_t B[3], tile_t curr_plr) {
   assert(B);
   assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
@@ -105,7 +129,12 @@ void simulate_move(row_t B[3], tile_t curr_plr) {
       printf("is empty\nTry again.\n");
     }
     valid_move = 1;
+
+    // Wait for current player's input
+
     scanf("%d,%d", &row, &col);
+
+    // Check if move is valid
 
     if ((row < 0) || (row >= NUM_ROWS)) {
       valid_move = 0;
@@ -121,18 +150,58 @@ void simulate_move(row_t B[3], tile_t curr_plr) {
   play_move(B, curr_plr, row, col);
 } /* simulate_move() */
 
+tile_t check_win_condition(row_t B[3]) {
+  for (int row = 0; row < NUM_ROWS; row++) {
+    for (int col = 0; col < NUM_COLS; col++) {
+      tile_t curr = get_tile(B, row, col);
+      if (curr == EMPTY) {
+        continue;
+      }
+      assert((curr == CIRCLE) || (curr == CROSS));
+      for (int i = 0; i < NUM_DIRECTIONS; i++) {
+        if (!in_bounds(row + DIRECTIONS[i][0], col + DIRECTIONS[i][1]) ||
+            !in_bounds(row + 2 * DIRECTIONS[i][0],
+                       col + 2 * DIRECTIONS[i][1])) {
+          continue;
+        }
+        if ((curr !=
+             get_tile(B, row + DIRECTIONS[i][0], col + DIRECTIONS[i][1])) ||
+            (curr !=
+             get_tile(B, row + 2 * DIRECTIONS[i][0],
+                      col + 2 * DIRECTIONS[i][1]))) {
+          continue;
+        }
+        return curr;
+      }
+    }
+  }
+  return EMPTY;
+} /* check_win_condition() */
+
 int main() {
   row_t *B = calloc(NUM_ROWS, sizeof(char));
   assert(B);
   print_board(B);
 
   tile_t curr_plr = CIRCLE;
+  tile_t win_condition = EMPTY;
 
-  while (1) {
+  for (int moves = 0; ((win_condition = check_win_condition(B)) == EMPTY) &&
+                       (moves < 9); moves++) {
+    curr_plr = next_plr(curr_plr);
     simulate_move(B, curr_plr);
     print_board(B);
-    curr_plr = next_plr(curr_plr);
   }
+
+  if (win_condition != EMPTY) {
+    print_tile_text(curr_plr);
+    printf(" WINS!\n");
+  }
+  else {
+    printf("DRAW\n");
+  }
+
+  free(B);
 
   return 0;
 } /* main() */
