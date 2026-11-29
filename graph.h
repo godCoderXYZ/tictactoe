@@ -1,3 +1,6 @@
+#ifndef GRAPH_H
+#define GRAPH_H
+
 #include "environment.h"
 
 typedef struct node {
@@ -5,3 +8,4 @@ typedef struct node {
   struct node *children[NUM_ROWS][NUM_COLS];
 } node_t;
 
+#endif

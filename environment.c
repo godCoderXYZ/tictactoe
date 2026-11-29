@@ -6,7 +6,7 @@
 #include "environment.h"
 #include "graph.h"
 
-typedef void (*simulate_move)(row_t*, node_t**, tile_t);
+// static int cnt = 0;
 
 int in_bounds(int row, int col) {
   if ((row < 0) || (row >= NUM_ROWS)) {
@@ -77,7 +77,7 @@ void print_tile_text(tile_t tile) {
   }
 } /* print_tile_text() */
 
-void play_move(row_t B[3], tile_t curr_plr, int row, int col) {
+void play_move(row_t B[NUM_ROWS], tile_t curr_plr, int row, int col) {
   assert(B);
   assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
   assert((0 <= row) && (row < NUM_ROWS));
@@ -89,7 +89,7 @@ void play_move(row_t B[3], tile_t curr_plr, int row, int col) {
          (get_tile(B, row, col) == CROSS));
 } /* play_move() */
 
-tile_t check_win_condition(row_t B[3]) {
+tile_t check_win_condition(row_t B[NUM_ROWS]) {
   assert(B);
   for (int row = 0; row < NUM_ROWS; row++) {
     for (int col = 0; col < NUM_COLS; col++) {
@@ -125,7 +125,7 @@ tile_t check_win_condition(row_t B[3]) {
  * it is full.
  */
 
-int is_full(row_t B[3]) {
+int is_full(row_t B[NUM_ROWS]) {
   assert(B);
   for (int row = 0; row < NUM_ROWS; row++) {
     for (int col = 0; col < NUM_COLS; col++) {
@@ -143,7 +143,7 @@ int is_full(row_t B[3]) {
  * It DOES NOT check if a win condition (or draw condition) has been reached.
  */
 
-void simulate_plr_move(row_t B[3], node_t **curr, tile_t curr_plr) {
+void simulate_plr_move(row_t B[NUM_ROWS], node_t **curr, tile_t curr_plr) {
   assert(curr);
   assert(B);
   assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
@@ -176,7 +176,11 @@ void simulate_plr_move(row_t B[3], node_t **curr, tile_t curr_plr) {
     if ((col < 0) || (col >= NUM_COLS)) {
       valid_move = 0;
     }
-    if (get_tile(B, row, col) != EMPTY) {
+
+    // In this moment valid_move means in bounds, so we can use it to
+    // safely short circuit
+
+    if (valid_move && (get_tile(B, row, col) != EMPTY)) {
       valid_move = 0;
     }
   } while (!valid_move);
@@ -185,7 +189,7 @@ void simulate_plr_move(row_t B[3], node_t **curr, tile_t curr_plr) {
   play_move(B, curr_plr, row, col);
 } /* simulate_plr_move() */
 
-void simulate_cpu_move(row_t B[3], node_t **curr, tile_t curr_plr) {
+void simulate_cpu_move(row_t B[NUM_ROWS], node_t **curr, tile_t curr_plr) {
   assert(curr);
   assert(B);
   assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
@@ -275,6 +279,9 @@ node_t *generate_graph(row_t from[NUM_ROWS], tile_t curr_plr) {
 
   node_t *new = calloc(1, sizeof(node_t));
   assert(new);
+
+  // cnt++;
+  // printf("%d\n", cnt);
 
   tile_t win_condition = check_win_condition(from);
   if (win_condition != EMPTY) {

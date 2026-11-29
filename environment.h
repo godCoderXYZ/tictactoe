@@ -8,6 +8,8 @@
 #define NUM_DIRECTIONS        (4)
 #define NUM_TILES             (3)
 
+typedef struct node node_t;
+
 static const int DIRECTIONS[4][2] = {
   {0, 1},
   {1, 1},
@@ -22,5 +24,7 @@ typedef enum tile {
   CIRCLE,
   CROSS
 } tile_t;
+
+typedef void (*simulate_move)(row_t*, node_t**, tile_t);
 
 #endif
