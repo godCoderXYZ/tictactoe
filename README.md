@@ -38,3 +38,5 @@ Explicit graph is first stored in volatile RAM, but if time permits, it can inst
 - [x] Players can peek at the win condition associated with each move (i.e. if each player plays the optimal move from here, who wins?).
 - [ ] Store the explicit graph in a binary file so it is non-volatile and does not need to be re-generated on each run.
 - [ ] Transition from command line interface (CLI) to graphical user interface (GUI) with the RayLib library.
+
+# [Demo](https://youtu.be/6tbTBYBcgF4)
