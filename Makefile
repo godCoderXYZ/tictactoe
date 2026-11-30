@@ -7,7 +7,7 @@ TARGET := main
 all: $(TARGET)
 
 clean:
-	rm -f main environment.o
+	rm -f main environment.i environment.o
 
 $(TARGET): environment.o
 	$(CC) $^ -o $@

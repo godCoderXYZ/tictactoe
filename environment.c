@@ -31,29 +31,6 @@ tile_t get_tile(row_t B[NUM_ROWS], int row, int col) {
   return (my_row >> ((NUM_COLS - 1 - col) * BITS_PER_TILE)) & TILE_LOOKUP_BITMASK;
 } /* get_tile() */
 
-void print_board(row_t B[NUM_ROWS]) {
-  assert(B);
-  for (int r = 0; r < NUM_ROWS; r++) {
-    for (int c = 0; c < NUM_COLS; c++) {
-      switch (get_tile(B, r, c)) {
-        case EMPTY: {
-          printf("⬜");
-          break;
-        }
-        case CIRCLE: {
-          printf("⭕");
-          break;
-        }
-        case CROSS: {
-          printf("❌");
-          break;
-        }
-      }
-    }
-    printf("\n");
-  }
-} /* print_board() */
-
 tile_t next_plr(tile_t curr_plr) {
   assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
   if (curr_plr == CIRCLE) {
@@ -76,6 +53,66 @@ void print_tile_text(tile_t tile) {
     printf("INVALID TILE");
   }
 } /* print_tile_text() */
+
+void print_tile_emoji(tile_t tile) {
+  if (tile == CIRCLE) {
+    printf("⭕");
+  }
+  else if (tile == CROSS) {
+    printf("❌");
+  }
+  else if (tile == EMPTY) {
+    printf("⬜");
+  }
+  else {
+    printf("INVALID TILE");
+  }
+} /* print_tile_emoji() */
+
+void print_tile_letter(tile_t tile, tile_t curr_plr) {
+  assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
+  if (tile == curr_plr) {
+    printf("W");
+  }
+  else if (tile == next_plr(curr_plr)) {
+    printf("L");
+  }
+  else if (tile == EMPTY) {
+    printf("D");
+  }
+  else {
+    printf("INVALID TILE");
+  }
+} /* print_tile_letter() */
+
+void print_board(row_t B[NUM_ROWS]) {
+  assert(B);
+  for (int r = 0; r < NUM_ROWS; r++) {
+    for (int c = 0; c < NUM_COLS; c++) {
+      print_tile_emoji(get_tile(B, r, c));
+    }
+    printf("\n");
+  }
+} /* print_board() */
+
+void print_peek_board(row_t B[NUM_ROWS], node_t *curr, tile_t curr_plr) {
+  assert(B);
+  assert(curr);
+  assert((curr_plr == CIRCLE) || (curr_plr == CROSS));
+  for (int r = 0; r < NUM_ROWS; r++) {
+    for (int c = 0; c < NUM_COLS; c++) {
+      tile_t tile = get_tile(B, r, c);
+      if (tile == EMPTY) {
+        // check win condition of doing move on this EMPTY tile
+
+        print_tile_letter(curr->children[r][c]->winner, curr_plr);
+        continue;
+      }
+      print_tile_emoji(tile);
+    }
+    printf("\n");
+  }
+} /* print_peek_board() */
 
 void play_move(row_t B[NUM_ROWS], tile_t curr_plr, int row, int col) {
   assert(B);
@@ -150,7 +187,7 @@ void simulate_plr_move(row_t B[NUM_ROWS], node_t **curr, tile_t curr_plr) {
   printf("Current Player: ");
   print_tile_text(curr_plr);
   printf("\nPlease input your move in the form row,col ");
-  printf("(zero-indexed, left-to-right, top-to-down)\n");
+  printf("(zero-indexed, left-to-right, top-to-down) or input -1 to peek.\n");
 
   int valid_move = 1;
   int row = 0;
@@ -166,14 +203,26 @@ void simulate_plr_move(row_t B[NUM_ROWS], node_t **curr, tile_t curr_plr) {
 
     // Wait for current player's input
 
-    scanf("%d,%d", &row, &col);
+    int res = scanf("%d,%d", &row, &col);
+
+    if ((res == 1) && (row == -1)) {
+      // peek
+
+      print_peek_board(B, *curr, curr_plr);
+      valid_move = -1;
+      continue;
+    }
 
     // Check if move is valid
 
-    if ((row < 0) || (row >= NUM_ROWS)) {
+    if (res != 2) {
       valid_move = 0;
     }
-    if ((col < 0) || (col >= NUM_COLS)) {
+
+    if (valid_move && ((row < 0) || (row >= NUM_ROWS))) {
+      valid_move = 0;
+    }
+    if (valid_move && ((col < 0) || (col >= NUM_COLS))) {
       valid_move = 0;
     }
 
@@ -183,7 +232,7 @@ void simulate_plr_move(row_t B[NUM_ROWS], node_t **curr, tile_t curr_plr) {
     if (valid_move && (get_tile(B, row, col) != EMPTY)) {
       valid_move = 0;
     }
-  } while (!valid_move);
+  } while (valid_move != 1);
 
   *curr = (*curr)->children[row][col];
   play_move(B, curr_plr, row, col);
