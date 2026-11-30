@@ -27,3 +27,14 @@ Explicit graph is first stored in volatile RAM, but if time permits, it can inst
 ![System Diagram](https://github.com/godCoderXYZ/tictactoe/blob/main/System%20Diagram%20-%20CS193%20Tic%20Tac%20Toe%20Project.drawio.png)
 
 # [Eisenhower Matrix](https://github.com/godCoderXYZ/tictactoe/blob/main/The%20Eisenhower%20Matrix%20-%20CS193%20Tic%20Tac%20Toe%20Project.pdf)
+
+# Roadmap
+- [x] Players can alternate circle and cross to play moves on empty tiles
+- [x] Add win condition and draw condition so the game terminates
+- [x] Create the file `graph.h` for graph-related declarations.
+- [x] Create a function to construct the explicit graph
+- [x] Use the explicit graph to determine cpu moves
+- [x] A player can play against the cpu.
+- [ ] Players can peek at the win condition associated with each move (i.e. if each player plays the optimal move from here, who wins?).
+- [ ] Store the explicit graph in a binary file so it is non-volatile and does not need to be re-generated on each run.
+- [ ] Transition from command line interface (CLI) to graphical user interface (GUI) with the RayLib library.
