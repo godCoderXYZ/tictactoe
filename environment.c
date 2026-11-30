@@ -366,10 +366,8 @@ node_t *generate_graph(row_t from[NUM_ROWS], tile_t curr_plr) {
     }
   }
 
-  // Idea: First do a pass on new->children to identify what win condition we
+  // Idea: Do a pass on new->children to identify what win condition we
   // get from performing the best move (i.e. CIRCLE / CROSS / EMPTY).
-  // Then we do another pass to prune all children who do not have that win
-  // condition.
 
   tile_t best = next_plr(curr_plr);
   for (int row = 0; row < NUM_ROWS; row++) {
@@ -382,19 +380,6 @@ node_t *generate_graph(row_t from[NUM_ROWS], tile_t curr_plr) {
       }
     }
   }
-
-  // Now for the second pass, we prune anything that is not best.
-
-  // for (int row = 0; row < NUM_ROWS; row++) {
-  //   for (int col = 0; col < NUM_ROWS; col++) {
-  //     if (new->children[row][col] == NULL) {
-  //       continue;
-  //     }
-  //     if (new->children[row][col]->winner != best) {
-  //       free_node(&new->children[row][col]);
-  //     }
-  //   }
-  // }
 
   new->winner = best;
 
